@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Audit-grade attendance for skilling and TVET batches — QR, selfie, geofence · Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for government-funded skilling and TVET centres: mark attendance by QR, selfie and geofence into a hash-chained append-only log that can be re-verified. Time-stamped tamper-evident recorded evidence — not proof of attendance. All data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Audit-grade attendance — QR + selfie + geofence, in a hash-chained offline log">
+<meta property="og:description" content="Scan the card, take the photograph, read the position, and one record goes into an append-only chain. Works offline. Nothing leaves the phone until you hand over a file.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">audit-grade attendance</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Skilling &amp; TVET · India + Philippines</div>
+      <h1>Audit-grade attendance: QR&nbsp;+&nbsp;selfie&nbsp;+&nbsp;geofence, in a hash-chained offline log</h1>
+      <p class="lede">A coordinator stands in the doorway with a queue of trainees. Scan the card, take the photograph, read the position &mdash; and one record goes into an append-only log that is hashed onto the record before it. It works with the aeroplane mode on, and nothing leaves the phone until you hand over a file.</p>
+      <div class="who">
+        <span class="pill">Government-funded skilling and TVET batches and their centre coordinators</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account, no server</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="note">
+        <p><strong>What this is evidence of, in one sentence.</strong> <strong>Time-stamped, tamper-evident <em>recorded</em> evidence of attendance &mdash; not proof of attendance.</strong> That distinction is the whole design of this tool, and the app, the README and the header of every file it writes all say it in the same words.</p>
+        <p><strong>What the hash chain does show.</strong> Every record is hashed together with the hash of the record before it, so changing, deleting, reordering or inserting a record anywhere in the file breaks the chain. The app re-walks the chain and names the first record that does not add up. That is a real guarantee: the log has not been altered after the records were written on the device.</p>
+        <p><strong>What it does not show.</strong> It does <strong>not</strong> prove the selfie is of the right person &mdash; nobody is matched against a face database, and a photograph of a photograph or of a phone screen defeats a selfie check. It does <strong>not</strong> prove the GPS fix was genuine &mdash; mock-location apps exist and need no root on either platform, and a spoofed fix is recorded exactly like a real one. It does <strong>not</strong> prove the QR code was presented by its owner; a code can be photographed and forwarded. It does <strong>not</strong> prove the device clock was right, though a record stamped before the last one is refused and surfaced. And it does <strong>not</strong> stop whoever controls the phone from deleting the whole file and starting a fresh chain &mdash; the chain detects alteration, not deletion of the entire log.</p>
+        <p>If you need a sentence for an audit file, this is the honest one: <em>these records were written on this device at these times and have not been altered since.</em></p>
+      </div>
+
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>It replaces the paper muster roll that a scheme audit will not trust. You set up a <strong>session</strong> &mdash; the batch code, the centre name, the start and end times you assert, a geofence you capture by standing at the centre, a radius, and the roster of QR codes enrolled in that batch. Then you mark trainees one after another: scan, photograph, position fix, record.</p>
+        <p>Every attempt produces a record. A mark with everything in order is recorded as <strong>present</strong>. A mark with anything out of order is recorded as an <strong>exception naming the reason</strong> &mdash; and an exception is never counted as attendance, anywhere, by anything. A roster code with no record at all is shown as <strong>not marked</strong>, which is its own third state and is never folded into either of the others.</p>
+        <p>The register is <strong>append-only</strong>. There is no edit path and no delete path anywhere in the app. A correction is a new record that names and supersedes the original; both stay in the file and in every export, visibly marked. Every count and percentage is worked out by replaying the records, so there is no stored total that can disagree with the chain it came from.</p>
+
+        <h2>Every way a mark fails</h2>
+        <p>The checks run in this order, and the first one that fails is the recorded reason. There is no path through the decision that returns &ldquo;present&rdquo; with a check skipped.</p>
+        <ol class="steps">
+          <li>The session has a roster at all &mdash; otherwise a scan cannot be checked against anything.</li>
+          <li>The session has a captured centre at all &mdash; otherwise the geofence cannot be checked.</li>
+          <li>The device clock is not behind the last record already in the log. A clock moved back is a known way to forge a time-stamp, so the mark is refused and the refusal is itself recorded.</li>
+          <li>The camera read a code.</li>
+          <li>The code is on this session&rsquo;s roster.</li>
+          <li>This trainee is not already marked present for this session. A duplicate attempt is kept as an exception so the attempt is visible, and the count does not move.</li>
+          <li>The moment is inside the session window plus the coordinator&rsquo;s grace period.</li>
+          <li>A selfie was captured &mdash; and stored. A photograph that could not be written to the phone is not a photograph.</li>
+          <li>A position fix arrived, and is a real place. A location service that reports 0,&nbsp;0 has failed; that is not &ldquo;outside the fence&rdquo;, it is an unusable fix.</li>
+          <li>The fix is precise enough to place the phone. If the phone&rsquo;s own reported accuracy is wider than the fence, the fix cannot show the phone was inside it. <strong>A coarse fix is not a pass</strong>, and silence about accuracy is treated as imprecision, not precision.</li>
+          <li>The fix is inside the fence.</li>
+        </ol>
+        <p>A previous <em>exception</em> never blocks a retry: a trainee who failed the fence and then walked inside can mark again. A previous <em>present</em> mark does block one.</p>
+
+        <h2>The audit export, and why it is not a sync</h2>
+        <p>There is no server in this app and it makes no network calls at all. &ldquo;Sync for audit export&rdquo; is an <strong>export and import of the signed log</strong>, and working offline is the normal case rather than a fallback.</p>
+        <p>An export writes <strong>one CSV file</strong> into the app&rsquo;s own folder on the phone. Handing it over is a separate act you take through the system share sheet. The app records when a session was last <em>written to a file</em> and never says &ldquo;synced&rdquo;, because whether anybody received the file is not something the app can know. The same app on another phone can read an export back and re-verify its chain; imported records are shown, not adopted, because adopting them would break the one chain that device is the author of.</p>
+        <p>A single-session export carries only part of the chain, so a third party cannot re-walk it on its own &mdash; the file says so at the top. Export the whole log when somebody needs to verify it.</p>
+        <p><strong>The layout is this tool&rsquo;s own working layout, not a prescribed scheme format.</strong> No published PMKVY, state skilling-mission or TESDA attendance layout is reproduced, because none could be quoted with confidence. The columns are defined in exactly one file in the source, and every file written carries this notice in its own header, together with the chain verdict, any clock anomalies, the DRAFT or FINAL stamp, and a <code>what_this_record_means</code> column spelling out in words whether a row is attendance or not:</p>
+<pre><code># LAYOUT NOTICE: The export layout is this tool's own working layout, not a
+# prescribed scheme format. Check it against the current PMKVY, state
+# skilling-mission or TESDA attendance requirement before you file it.</code></pre>
+
+        <h2>Scheme figures: nothing is guessed</h2>
+        <p>No norm number, minimum attendance percentage, grace period or penalty figure appears anywhere in this code. PMKVY and TESDA are named only as the documents you have to read. Every coordinator-set figure lives in one file, each annotated with where its value is supposed to come from, and the app shows each one as <code>unverified</code> or <code>not set</code> &mdash; on screen, not only in the README.</p>
+        <p>The minimum attendance percentage starts <strong>empty on purpose</strong>. Until it is filled in, the app reports attendance percentages and refuses to call anyone eligible or ineligible. And until every figure is supplied and you confirm the set, <strong>every export is stamped DRAFT</strong>; changing any figure withdraws the confirmation. An attendance file that looks final but was judged against a made-up threshold is worse than no file at all.</p>
+
+        <h2>Selfies and location: whose data this is</h2>
+        <p><strong>This is surveillance data about trainees, who are often minors.</strong> It is collected for one purpose &mdash; scheme audit &mdash; and the app is built to collect no more of it than the audit needs.</p>
+        <p>It never leaves the phone: no network calls, no analytics, no crash reporting, no cloud, and a test fails the build if any file in the app so much as mentions an HTTP client or a socket. Everything the app writes sits in the app&rsquo;s own private documents directory &mdash; Android internal app storage, the iOS app container &mdash; not the shared gallery and not a public Downloads folder. In practice that means anyone who can unlock the phone and open the app, anyone who takes the phone and roots or jailbreaks it, anyone who restores an unencrypted device backup, and anyone you hand an export file to. Nobody else; there is no remote administrator and no support account, because there is no server.</p>
+        <p>A selfie is stored under the SHA-256 of its own bytes, so <strong>no file name carries a trainee identifier</strong> &mdash; a file name is read by every backup, indexer and file manager the phone has. The record holds the scheme&rsquo;s own enrolment code from the QR card, not a name, and the roster screen says so.</p>
+        <p><strong>Retention.</strong> Keep the photographs for the audit window your scheme requires and no longer. The app deletes selfies past the window you set, at start-up, without being asked &mdash; because surveillance data nobody remembers to delete is the normal outcome. Deleting the photographs does not break the chain, because only the photograph&rsquo;s hash was ever part of it.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone and run:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/audit-grade-attendance-qr-selfie.git
+cd audit-grade-attendance-qr-selfie
+
+flutter pub get
+flutter run                 # on a connected phone
+
+flutter test                # the chain, the decision table, the export layout, the app
+flutter analyze
+dart format --output=none --set-exit-if-changed .
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+        <p>The app asks for the camera the first time you scan or photograph, and for location the first time you capture a centre or mark. Refuse any of them and the app keeps working &mdash; it records exceptions naming the refusal instead of attendance.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>A real hash chain</h3>
+          <p>SHA-256 over the previous hash plus the record&rsquo;s own content. Verification re-walks the whole file and names the exact record where it first breaks, and whether it broke because the record was altered or because one was removed, inserted or reordered.</p>
+        </div>
+        <div class="feat">
+          <h3>A failed check is never a present</h3>
+          <p>Eleven named exception reasons, each recorded as a record in the chain. No silent pass, no blank cell a later export could read as attended.</p>
+        </div>
+        <div class="feat">
+          <h3>Append-only, with real corrections</h3>
+          <p>No edit path, no delete path, no back-dating. A correction is a new record naming the one it supersedes; both stay in the file and in every export.</p>
+        </div>
+        <div class="feat">
+          <h3>Clock anomalies surfaced</h3>
+          <p>A record stamped before the one in front of it is not a chain break, but it is a spoofing signal &mdash; so it is listed on its own and written into every export header.</p>
+        </div>
+        <div class="feat">
+          <h3>Three states, never two</h3>
+          <p>Present, exception, and not marked. The roster codes with no record at all are shown as their own group, never folded into either of the others.</p>
+        </div>
+        <div class="feat">
+          <h3>Derived counts only</h3>
+          <p>Every count and percentage is worked out by replaying the records. No stored running total exists to drift away from the chain.</p>
+        </div>
+        <div class="feat">
+          <h3>DRAFT until you confirm</h3>
+          <p>Unsourced figures are structurally blocking: exports are stamped DRAFT until every coordinator-set figure is supplied and confirmed, and changing one withdraws the confirmation.</p>
+        </div>
+        <div class="feat">
+          <h3>Offline is the normal case</h3>
+          <p>No account, no server, no network calls at all. Export writes one file you hand over yourself; the app never shows data as synced when it was only exported.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> It does <strong>not prove anybody attended anything</strong> &mdash; it records evidence and protects that record from later alteration, and the strength of the evidence itself is exactly as strong as a selfie and a phone GPS fix, which is to say defeasible.</p>
+        <p>It does <strong>not verify faces</strong>: no face matching, no liveness detection, no comparison against an enrolment photograph. It does <strong>not detect a spoofed location</strong>: neither platform reliably tells an app that a fix came from a mock provider, and this app does not pretend otherwise.</p>
+        <p>It does <strong>not sync, back up or upload</strong>. One phone, one file. If the phone is lost, wiped or reset, the log goes with it; the export file is the only backup and you have to remember to take it. It <strong>cannot verify a chain it did not author</strong> &mdash; importing an export shows and re-checks those records, it does not merge them.</p>
+        <p>It <strong>quotes no scheme rule</strong>: no norm number, no minimum attendance percentage, no penalty, no prescribed file layout. Those are yours to read and enter. It does <strong>not make anyone compliant, certified or eligible</strong>, and it issues no verdict on a trainee without a threshold you entered yourself &mdash; and even then it shows the rule and says the figure is unverified.</p>
+        <p>There is <strong>no multi-device roster distribution, no printing, no certificates, no payroll or stipend calculation and no biometric capture</strong>. The interface is English only.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
